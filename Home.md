@@ -10,4 +10,28 @@ Individual crates have their own tags, e.g. [`zcash_primitives-0.19.0`](https://
 
 # Making changes to the crates
 
-TBD
+Changes are generally made by branching from the current (at time of branching) state of `main`, creating the desired commits, and then opening a PR targeting `main`.
+
+We have a strong preference for a clean commit history. We will actively rebase PRs to squash changes (such as bugfixes or responses to review comments) into the relevant earlier branch commits.
+
+We have a strong preference for preserving commit history. PRs are generally merged to their target branch with merge commits. We do not use the "rebase-merge" option in GitHub. We will avoid using the "squash-merge" option in GitHub except on a case-by-case basis for PRs that do not have clean commit histories.
+
+If the contents of `main` changes in a way that creates a merge conflict in a PR (either explicit such that GitHub detects it and prevents PR merging, or implicit such that CI detects it via test failures when testing the merged state), we rebase the PR on top of the latest state of `main`, updating each commit as necessary to address the conflicts.
+
+In order to keep larger changes to a manageable size for review, we use [Stacked PRs](https://www.stacking.dev/):
+- Each PR after the first branches from, and targets, the branch of the "parent" PR.
+- When an earlier PR changes, each subsequent PR's branch is rebased in sequence on its "parent" PR's branch.
+
+We do not currently use specific tooling to aid with PR stacking.
+
+## Changes to PRs during review
+
+Our rebase-heavy development workflow can interact poorly with PR review, because GitHub prevents reviewers from adding review comments to a pre-rebase PR state and forces them to refresh their webpage (losing review state).
+
+To get around this GitHub UI limitation, the general process we follow is:
+- Before a PR gets any review, PR authors rebase whenever they want.
+- While the PR author knows someone is reviewing the PR, they avoid rebasing or force-pushing.
+- Once a reviewer has submitted their review comments, the PR author adjusts the branch commits as necessary to address their comments, force-pushes the result to the branch, and posts a comment to the PR with a diff link between the previous branch tip and the new branch tip, to aid reviewers. When submitting a review for a PR, reviewers note the commit up to which the review covers; this aids PR authors in constructing these diff links.
+- PR authors try to separate target branch rebases from comment addressing. If a rebase is needed to fix a merge conflict, that rebase is performed and force-pushed first (and a comment created with the corresponding diff link). After that, the necessary commit alterations are made to address review comments, followed by a second force-push (with a separate diff link).
+
+If for whatever reason a particular PR becomes "too large" (for example, due to there not being a good way to split the contents down into stacked PRs), and significant review has started, then older commits in the PR will generally ossify, and we will from then onward avoid rebasing the entire PR. We will switch to merging the target branch (e.g. `main`) into the PR branch for merge conflict resolution, and commit changes in response to PR review as separate commits rather than updating the ossified earlier ones. The commits after the most recent main merge are generally still fine to amend via force-push, but if a PR is in this state then we generally tend to just eat the cost of the lower-value "addressed review comments" commits. This is a generally undesirable state for "leaf-level" change PRs, and we avoid it where possible.
