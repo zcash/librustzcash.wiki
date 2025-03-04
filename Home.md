@@ -30,7 +30,7 @@ Our rebase-heavy development workflow can interact poorly with PR review, becaus
 
 To get around this GitHub UI limitation, the general process we follow is:
 - Before a PR gets any review, PR authors rebase whenever they want.
-- If anyone does not want the PR to be rebased for now (e.g. because they are actively reviewing it or because rebasing would make future reviews more difficult), they add the [`` S-please-do-not-rebase ``](https://github.com/zcash/librustzcash/labels/S-please-do-not-rebase) label.
+- If anyone does not want the PR to be rebased (e.g. because they are actively reviewing it or because rebasing would make future reviews more difficult), they add the [`` S-please-do-not-rebase ``](https://github.com/zcash/librustzcash/labels/S-please-do-not-rebase) label.
 - While the PR author sees this label or while they know someone is reviewing the PR, they avoid rebasing or force-pushing.
 - The PR author adjusts the branch as necessary to address any comments. They may always add new commits. If [`` S-please-do-not-rebase ``](https://github.com/zcash/librustzcash/labels/S-please-do-not-rebase) is not present then they can also force-push or rebase previous commits. In any case they push the result to the branch.
 - In cases where it is likely to aid reviewers, the PR author also posts a comment to the PR with a diff link between the previous branch tip and the new branch tip. When submitting a review for a PR, reviewers note the commit up to which the review covers; this aids PR authors in constructing these diff links.
